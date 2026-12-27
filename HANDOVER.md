@@ -2,8 +2,28 @@
 
 **https://preethi.co.uk**
 
-Everything is deployed and working. Stripe, the webhook and Google Calendar all report healthy at
-`/api/health?deep=1`.
+**Online booking is off.** The site moved from Vercel to Cloudflare Workers on 27 December 2026. The saved
+Google login had already stopped working before the move, and the owner chose to leave it until the site is
+rebuilt. The booking page says free times are unavailable. `/api/health?deep=1` shows the state.
+
+To turn booking back on:
+
+1. In Google Cloud Console, publish the app (see "Keep the Google connection alive").
+2. Run `npm run google:auth` and sign in as Preethi. This updates `.env.local`.
+3. Put the live Stripe secret key and the live webhook's signing secret in `.env.local`. Cloudflare holds
+   neither yet. The webhook address has not changed.
+4. Run `./scripts/deploy.sh`, then check `/api/health?deep=1`.
+5. Test a booking, a payment and the emails. None of these has been tested on Cloudflare.
+
+## Hosting
+
+Cloudflare Worker `preethi-tutoring`. Deploy with `./scripts/deploy.sh`; pushing to GitHub does not deploy to
+Cloudflare. Undo a deploy with `npx wrangler rollback`. The README has the details. Visitor counts are in
+Cloudflare under Web Analytics. Email address obfuscation is off for the zone, because it rewrites the page HTML.
+
+The Vercel project `preethi-tutoring` still exists. `main` still deploys to it until this branch is merged and
+the project is disconnected from GitHub. The sections below describe the site as it was on Vercel where they
+mention payments and bookings.
 
 A real test booking has already gone end to end in production: £30 paid, webhook delivered, event
 created in Preethi's calendar with a Google Meet link, invitation emailed to the student. Nothing
@@ -32,43 +52,10 @@ do not duplicate emails.
 Setup that is already done: `preethi.co.uk` is verified in Resend (EU region), the old DKIM record
 in Cloudflare was replaced with the new key, and a sending-only API key restricted to that domain
 is in `.env.local` as `RESEND_API_KEY`. `./scripts/deploy.sh` pushes `RESEND_API_KEY`,
-`EMAIL_FROM` and `NOTIFY_EMAIL` to Vercel with everything else. `/api/health` reports
+`EMAIL_FROM` and `NOTIFY_EMAIL` to Cloudflare with everything else. `/api/health` reports
 `email.configured`. Resend's free tier allows 3,000 emails a month and 100 a day; a booking uses two.
 
 To see what went out, or why something did not, open <https://resend.com/emails>.
-
-## The one thing still outstanding: real money
-
-The site is running on Stripe **test** keys. Card `4242 4242 4242 4242` works, real cards do not.
-
-The live Stripe account (`acct_1T7txmPnTu25YBhc`) is already prepared:
-
-- Three active products with £30/£35/£30 default prices, one per paid service, each tagged with a
-  `serviceId` in its metadata. (UCAT preparation was merged into "UCAT and medical school
-  coaching" on 3 September 2026; the old UCAT product is archived, not deleted, so past payments
-  keep their history.) Checkout looks products up by that tag so payments group per
-  service in Stripe reporting; the amount charged always comes from `src/lib/config.ts`.
-- A live webhook endpoint for `https://preethi.co.uk/api/webhooks/stripe` listening to the four
-  `checkout.session.*` events the handler uses. Its signing secret is under Developers → Webhooks
-  (Reveal).
-- Checkout branding set to the site's colours (pine buttons, cream background, Inter).
-
-Still to do, in order:
-
-1. Preethi activates the account at <https://dashboard.stripe.com/account/onboarding>: accept the
-   terms, set business type, website `https://preethi.co.uk`, support phone, a one-line product
-   description, identity check and bank account. Until then `charges_enabled` is false and every
-   live payment is refused. Suggested public business name and statement descriptor:
-   `Preethi Amudhan Tutoring` / `PREETHI TUTORING`.
-2. Upload the icon in Settings → Branding (use <https://preethi.co.uk/apple-icon>). The API
-   refused the upload.
-3. In Vercel → Project → Settings → Environment Variables (Production), set `STRIPE_SECRET_KEY`
-   to the live key from <https://dashboard.stripe.com/apikeys> and `STRIPE_WEBHOOK_SECRET` to
-   the live webhook's signing secret, then redeploy. `/api/health` should then report
-   `"mode":"live"`.
-4. Optional: Settings → Emails → turn on "Successful payments" so students get receipts from
-   Stripe as well as the calendar invitation and the site's own confirmation email. Note that
-   `receipt_email` is set on every payment, so in live mode Stripe sends a receipt regardless.
 
 ## Bulk sessions
 
@@ -88,7 +75,7 @@ Everything is done. No further DNS work is needed.
 | `preethi.co.uk` | Serves the tutoring site. This is the canonical address. |
 | `www.preethi.co.uk` | 308-redirects to the apex. |
 | `tuition.preethi.co.uk` | 308-redirects to the apex, so the old address still works. |
-| `preethi-tutoring.vercel.app` | Still works. The test-mode Stripe webhook points here; the live one points at `preethi.co.uk`. |
+| `preethi-tutoring.vercel.app` | The old Vercel copy. The test-mode Stripe webhook points here; the live one points at `preethi.co.uk`. |
 | `acupuncture.preethi.co.uk` | Untouched, still serving the old acupuncture site. |
 
 The old `preethi-tuition` Vercel project no longer owns any domain, so its brochure site is off the

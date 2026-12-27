@@ -4,8 +4,13 @@
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-	"workers_dev": true,
+	"workers_dev": false,
 	"preview_urls": false,
+	"routes": [
+		{ "pattern": "preethi.co.uk", "custom_domain": true },
+		{ "pattern": "www.preethi.co.uk", "custom_domain": true },
+		{ "pattern": "tuition.preethi.co.uk", "custom_domain": true }
+	],
 	// worker first, so www., tuition. and http redirect for every path, static files included
 	"assets": {
 		"directory": ".open-next/assets",
@@ -17,6 +22,6 @@
 	"observability": { "enabled": true },
 	"env": {
 		// Test copy on workers.dev with Stripe TEST keys. It writes to the real calendar, so delete it after use.
-		"staging": { "name": "preethi-tutoring-staging", "workers_dev": true }
+		"staging": { "name": "preethi-tutoring-staging", "workers_dev": true, "routes": [] }
 	}
 }
