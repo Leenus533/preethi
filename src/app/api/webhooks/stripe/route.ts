@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const raw = await req.text();
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(raw, signature, secret);
+    event = await stripe().webhooks.constructEventAsync(raw, signature, secret);
   } catch (e) {
     console.warn("webhook: bad signature", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });

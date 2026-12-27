@@ -10,7 +10,8 @@ export function stripe(): Stripe {
   if (!client) {
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-    client = new Stripe(key, { typescript: true });
+    // fetch, not Node's http: Workers do not let one request reuse another request's pooled socket.
+    client = new Stripe(key, { typescript: true, httpClient: Stripe.createFetchHttpClient() });
   }
   return client;
 }

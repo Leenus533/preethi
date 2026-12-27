@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "preethi-tutoring",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"workers_dev": true,
+	"preview_urls": false,
+	// worker first, so www., tuition. and http redirect for every path, static files included
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS",
+		"run_worker_first": true,
+		"html_handling": "none",
+		"not_found_handling": "none"
+	},
+	"observability": { "enabled": true },
+	"env": {
+		// Test copy on workers.dev with Stripe TEST keys. It writes to the real calendar, so delete it after use.
+		"staging": { "name": "preethi-tutoring-staging", "workers_dev": true }
+	}
+}

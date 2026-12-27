@@ -43,8 +43,8 @@ export default function PrivacyPage() {
           name and year group, so that the payment and receipt match your booking. Google (calendar and video calls) receives the same details to create the
           calendar event and invitation. Resend (email delivery) sends the booking confirmation and notification emails and keeps their content and delivery
           logs for up to 30 days. Cloudflare provides our domain&rsquo;s DNS and forwards email sent to bookings@preethi.co.uk to
-          Preethi&rsquo;s inbox. Each of these providers processes your details under its own privacy policy. This site is hosted on Vercel, whose servers
-          record your IP address in security logs. Your information is not sold or used for advertising.
+          Preethi&rsquo;s inbox. Each of these providers processes your details under its own privacy policy. This site is hosted on Cloudflare, whose servers
+          record your IP address in security logs and count page visits without cookies. Your information is not sold or used for advertising.
         </p>
       </section>
       <section>

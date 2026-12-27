@@ -1,6 +1,6 @@
 # Preethi Amudhan Tutoring
 
-Marketing site plus self-service booking and payment for one-to-one tutoring. Built with Next.js (App Router), Tailwind, Stripe Checkout and the Google Calendar API. Deployed on Vercel.
+Marketing site plus self-service booking and payment for one-to-one tutoring. Built with Next.js (App Router), Tailwind, Stripe Checkout and the Google Calendar API. Runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare).
 
 ## How a booking works
 
@@ -30,7 +30,7 @@ Home page copy is in `src/components/home/Sections.tsx`. The four subject landin
 
 ## Environment variables
 
-See `.env.local.example`. Locally, copy it to `.env.local`. On Vercel, set the same names under Project Settings → Environment Variables.
+See `.env.local.example`. Locally, copy it to `.env.local`. `scripts/deploy.sh` uploads them to Cloudflare as Worker secrets.
 
 | Variable | Purpose |
 | --- | --- |
@@ -55,13 +55,13 @@ Abuse limits (all enforced by counting calendar events, so they survive redeploy
 1. In [Google Cloud Console](https://console.cloud.google.com/) create a project and enable **Google Calendar API**.
 2. Configure the OAuth consent screen (External, Testing) and add Preethi's Google account as a test user.
 3. Create an OAuth client of type **Desktop app**. Put its id and secret in `.env.local`.
-4. Run `npm run google:auth`, open the printed link in a browser signed in as Preethi, click Allow. The refresh token is written to `.env.local`. Copy it to Vercel.
+4. Run `npm run google:auth`, open the printed link in a browser signed in as Preethi, click Allow. The refresh token is written to `.env.local`. Run `./scripts/deploy.sh` to send it to Cloudflare.
 5. While the consent screen is in "Testing" mode Google expires refresh tokens after 7 days. Publish the consent screen (no verification is needed for a single-user app) to get non-expiring tokens.
 
 ## Stripe setup
 
 1. Add the secret key to the environment.
-2. Create a webhook endpoint for `https://<your-domain>/api/webhooks/stripe` listening to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`. The deploy script below does this for you.
+2. Create a webhook endpoint for `https://<your-domain>/api/webhooks/stripe` listening to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 3. Test with card `4242 4242 4242 4242`, any future expiry, any CVC.
 4. Optional but recommended: create one product per paid service with `serviceId` metadata matching the ids in `src/lib/config.ts` (`gcse-60`, `alevel-60`, `medicine-60`). Checkout attaches payments to these so reporting groups per service; without them it falls back to ad-hoc products. The live and test accounts both have them.
 5. Optional: in Stripe → Settings → Emails, turn on "Successful payments" so students get receipts; and under Public details set the business name that appears on the checkout page.
@@ -78,12 +78,20 @@ npm run lint
 
 `GET /api/health?deep=1` reports which integrations are configured and whether the calendar can be reached.
 
-## Deploying to Vercel
+## Deploying to Cloudflare
 
-`scripts/deploy.sh` links the project, finds the production `*.vercel.app` host, creates the Stripe webhook endpoint for it (recreating it if the local signing secret is missing), pushes a fixed list of variables from `.env.local` to Vercel and deploys to production. One rule: production's `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are only touched when `.env.local` holds a live key (`sk_live_` or `rk_live_`); with a test key, no key, or a stale test webhook secret they are left alone, so a local test setup can never downgrade the live site. Set `FORCE_STRIPE_ENV=1` to override that on purpose. It needs `VERCEL_TOKEN` in `.env.local`, or a logged-in Vercel CLI (`npx vercel login`), whose token it reads from the CLI auth file. Re-run it whenever `.env.local` changes, for example after `npm run google:auth`.
+Sign in once with `npx wrangler login`, then:
 
 ```bash
-./scripts/deploy.sh
+./scripts/deploy.sh            # live site
+./scripts/deploy.sh staging    # test copy on workers.dev, Stripe test keys only
 ```
 
-Custom domain: `npx vercel domains add preethi.co.uk` then add the DNS records it prints at your registrar.
+The script builds the site, uploads the values in `.env.local` as Worker secrets and deploys. A value missing from `.env.local` keeps its current value on Cloudflare. The two Stripe values reach the live site only when `.env.local` holds a live key, so a local test setup can never downgrade it. The script never creates or changes Stripe webhook endpoints.
+
+The staging copy writes to the real calendar and sends real email. Delete it when you finish: `npx wrangler delete --env staging`.
+
+Undo a bad deploy with `npx wrangler rollback`. Read the live logs with `npx wrangler tail preethi-tutoring`.
+
+`worker/index.ts` runs before the app. It redirects `www.`, `tuition.` and http to `https://preethi.co.uk`, and gives the booking rate limit the visitor's real IP address.
+
