@@ -21,7 +21,7 @@ Cloudflare Worker `preethi-tutoring`. Deploy with `./scripts/deploy.sh`; pushing
 Cloudflare. Undo a deploy with `npx wrangler rollback`. The README has the details. Visitor counts are in
 Cloudflare under Web Analytics. Email address obfuscation is off for the zone, because it rewrites the page HTML.
 
-The Vercel project `preethi-tutoring` still exists. `main` still deploys to it until this branch is merged and
+The Vercel project `preethi-tutoring` is paused, not deleted (`vercel project unpause preethi-tutoring` restarts it). `main` still builds there until
 the project is disconnected from GitHub. The sections below describe the site as it was on Vercel where they
 mention payments and bookings.
 
@@ -75,7 +75,7 @@ Everything is done. No further DNS work is needed.
 | `preethi.co.uk` | Serves the tutoring site. This is the canonical address. |
 | `www.preethi.co.uk` | 308-redirects to the apex. |
 | `tuition.preethi.co.uk` | 308-redirects to the apex, so the old address still works. |
-| `preethi-tutoring.vercel.app` | The old Vercel copy. The test-mode Stripe webhook points here; the live one points at `preethi.co.uk`. |
+| `preethi-tutoring.vercel.app` | The old Vercel copy, paused. The test-mode Stripe webhook points here; the live one points at `preethi.co.uk`. |
 | `acupuncture.preethi.co.uk` | Untouched, still serving the old acupuncture site. |
 
 The old `preethi-tuition` Vercel project no longer owns any domain, so its brochure site is off the
