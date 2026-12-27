@@ -21,13 +21,14 @@ Cloudflare Worker `preethi-tutoring`. Deploy with `./scripts/deploy.sh`; pushing
 Cloudflare. Undo a deploy with `npx wrangler rollback`. The README has the details. Visitor counts are in
 Cloudflare under Web Analytics. Email address obfuscation is off for the zone, because it rewrites the page HTML.
 
-The Vercel project `preethi-tutoring` is paused, not deleted (`vercel project unpause preethi-tutoring` restarts it). `main` still builds there until
-the project is disconnected from GitHub. The sections below describe the site as it was on Vercel where they
-mention payments and bookings.
+The old Vercel project `preethi-tutoring` serves no visitors on the domain. To turn it off without deleting
+it, run `vercel project pause preethi-tutoring --scope leenus-projects` and confirm (`vercel project resume`
+undoes it). `main` still builds there until the project is disconnected from GitHub. The sections below
+describe payments and bookings as they were on Vercel.
 
 A real test booking has already gone end to end in production: £30 paid, webhook delivered, event
-created in Preethi's calendar with a Google Meet link, invitation emailed to the student. Nothing
-is left to wire up.
+created in Preethi's calendar with a Google Meet link, invitation emailed to the student. That
+was on Vercel, in September 2026.
 
 ## Emails (added 3 September 2026)
 
@@ -75,7 +76,7 @@ Everything is done. No further DNS work is needed.
 | `preethi.co.uk` | Serves the tutoring site. This is the canonical address. |
 | `www.preethi.co.uk` | 308-redirects to the apex. |
 | `tuition.preethi.co.uk` | 308-redirects to the apex, so the old address still works. |
-| `preethi-tutoring.vercel.app` | The old Vercel copy, paused. The test-mode Stripe webhook points here; the live one points at `preethi.co.uk`. |
+| `preethi-tutoring.vercel.app` | The old Vercel copy. The test-mode Stripe webhook points here; the live one points at `preethi.co.uk`. |
 | `acupuncture.preethi.co.uk` | Untouched, still serving the old acupuncture site. |
 
 The old `preethi-tuition` Vercel project no longer owns any domain, so its brochure site is off the
